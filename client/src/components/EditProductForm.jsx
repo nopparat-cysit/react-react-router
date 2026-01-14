@@ -1,4 +1,64 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
+
 function EditProductForm() {
+  const param = useParams();
+  const [product, setProduct] = useState([]);
+  const [isError, setIsError] = useState(null);
+  const [isLoading, setIsLoading] = useState(null);
+  const [newName, setNewName] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [newPrice, setNewPrice] = useState("");
+  const [newImage, setNewImage] = useState("");
+
+  console.log(product);
+  console.log(newName);
+
+  const getProduct = async () => {
+    try {
+      setIsError(false);
+      setIsLoading(true);
+      const results = await axios.get(
+        `http://localhost:4001/products/${param.id}`
+      );
+      setProduct(results.data.data);
+      setIsLoading(false);
+    } catch (error) {
+      setIsError(true);
+    }
+  };
+
+  const updateProduct = async () => {
+
+    try {
+      await axios.put(
+        `http://localhost:4001/products/${param.id}`,
+        {
+          name: newName,
+          price: newPrice,
+          image: newImage,
+          description: newDescription
+        }
+      );
+    } catch (error) {
+      console.error(error);
+      setIsError(true);
+    }
+    
+};
+
+  useEffect(() => {
+    getProduct();
+  }, [param]);
+
+  useEffect(() => {
+    product && setNewName(product.name || '');
+    product && setNewImage(product.image || '');
+    product && setNewDescription(product.description || '');
+    product && setNewPrice(product.price || '');
+  }, [product]);
+
   return (
     <form className="product-form">
       <h1>Edit Product Form</h1>
@@ -10,7 +70,8 @@ function EditProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            onChange={() => {}}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
           />
         </label>
       </div>
@@ -21,8 +82,9 @@ function EditProductForm() {
             id="image"
             name="image"
             type="text"
+            value={newImage}
             placeholder="Enter image url here"
-            onChange={() => {}}
+            onChange={(e) => setNewImage(e.target.value)}
           />
         </label>
       </div>
@@ -33,8 +95,9 @@ function EditProductForm() {
             id="price"
             name="price"
             type="number"
+            value={newPrice}
             placeholder="Enter price here"
-            onChange={() => {}}
+            onChange={(e) => setNewPrice(e.target.value)}
           />
         </label>
       </div>
@@ -46,15 +109,18 @@ function EditProductForm() {
             name="description"
             type="text"
             placeholder="Enter description here"
-            onChange={() => {}}
+            onChange={(e) => setNewDescription(e.target.value)}
             rows={4}
             cols={30}
+            value={newDescription}
           />
         </label>
       </div>
       <div className="form-actions">
-        <button type="submit">Update</button>
+        <button type="submit" onClick={() => updateProduct() }>Update</button>
       </div>
+      {isError ? <h1>Request failed</h1> : null}
+      {isLoading ? <h1>Loading ....</h1> : null}
     </form>
   );
 }
