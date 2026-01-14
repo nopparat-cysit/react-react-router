@@ -17,7 +17,7 @@ function CreateProductForm() {
   const createProduct = async () => {
 
     try {
-      await axios.post(
+      axios.post(
         `http://localhost:4001/products/`,
         {
           name: newName,

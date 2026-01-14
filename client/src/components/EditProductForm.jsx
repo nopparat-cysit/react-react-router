@@ -4,6 +4,7 @@ import axios from "axios";
 
 function EditProductForm() {
   const param = useParams();
+  const navigate = useNavigate()
   const [product, setProduct] = useState([]);
   const [isError, setIsError] = useState(null);
   const [isLoading, setIsLoading] = useState(null);
@@ -32,7 +33,7 @@ function EditProductForm() {
   const updateProduct = async () => {
 
     try {
-      await axios.put(
+      axios.put(
         `http://localhost:4001/products/${param.id}`,
         {
           name: newName,
@@ -45,7 +46,7 @@ function EditProductForm() {
       console.error(error);
       setIsError(true);
     }
-    
+    navigate('/')
 };
 
   useEffect(() => {
