@@ -1,6 +1,33 @@
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { useState } from "react";
+
+
 function CreateProductForm() {
+  const navigate = useNavigate();
+  const [product, setProducts] = useState({
+    name:"",
+    image:"",
+    price:0,
+    description:"",
+  });
+  function handleChange(e) {
+  const { name, value } = e.target;
+
+  setProducts((prevProduct) => ({
+    ...prevProduct,
+    [name]: value,
+  }));
+}
+
+  async function handleSubmit(e){
+    e.preventDefault();
+    await axios.post(`http://localhost:4001/products`, product)
+    navigate("/")
+  }
+
   return (
-    <form className="product-form">
+    <form className="product-form" onSubmit={handleSubmit}>
       <h1>Create Product Form</h1>
       <div className="input-container">
         <label>
@@ -10,7 +37,7 @@ function CreateProductForm() {
             name="name"
             type="text"
             placeholder="Enter name here"
-            onChange={() => {}}
+            onChange={handleChange}
           />
         </label>
       </div>
@@ -22,7 +49,7 @@ function CreateProductForm() {
             name="image"
             type="text"
             placeholder="Enter image url here"
-            onChange={() => {}}
+            onChange={handleChange}
           />
         </label>
       </div>
@@ -34,7 +61,7 @@ function CreateProductForm() {
             name="price"
             type="number"
             placeholder="Enter price here"
-            onChange={() => {}}
+            onChange={handleChange}
           />
         </label>
       </div>
@@ -46,7 +73,7 @@ function CreateProductForm() {
             name="description"
             type="text"
             placeholder="Enter description here"
-            onChange={() => {}}
+            onChange={handleChange}
             rows={4}
             cols={30}
           />
